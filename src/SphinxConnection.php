@@ -12,6 +12,7 @@ use Foolz\SphinxQL\Facet;
 use Foolz\SphinxQL\Helper;
 use Foolz\SphinxQL\SphinxQL;
 use Illuminate\Database\MySqlConnection;
+use ReflectionClass;
 
 /**
  * Class SphinxConnection
@@ -80,7 +81,13 @@ class SphinxConnection extends MySqlConnection
      */
     protected function getDefaultQueryGrammar()
     {
-        return new \Fobia\Database\SphinxConnection\Eloquent\Query\Grammar();
+        $grammarClass = \Fobia\Database\SphinxConnection\Eloquent\Query\Grammar::class;
+        $grammarReflection = new ReflectionClass($grammarClass);
+        $grammarConstructor = $grammarReflection->getConstructor();
+
+        return ($grammarConstructor && $grammarConstructor->getNumberOfRequiredParameters() > 0)
+            ? new $grammarClass($this)
+            : new $grammarClass();
     }
 
     /**

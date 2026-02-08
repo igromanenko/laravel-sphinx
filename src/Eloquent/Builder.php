@@ -20,13 +20,16 @@ use Illuminate\Pagination\Paginator;
  */
 class Builder extends EloquentBuilder
 {
-    public function paginate($perPage = 15, $columns = ['*'], $pageName = 'page', $page = null)
+    public function paginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
     {
         $page = $page ?: Paginator::resolveCurrentPage($pageName);
 
-        $results = $this->forPage($page, $perPage)->get($columns);
+        $total = value($total) ?? $this->getCountForPagination($columns);
+        $perPage = value($perPage, $total) ?: $this->model->getPerPage();
 
-        $total = $this->getCountForPagination($columns);
+        $results = $total
+            ? $this->forPage($page, $perPage)->get($columns)
+            : $this->model->newCollection();
 
         return new LengthAwarePaginator($results, $total, $perPage, $page, [
             'path' => Paginator::resolveCurrentPath(),

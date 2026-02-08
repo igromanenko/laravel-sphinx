@@ -10,6 +10,7 @@ namespace Fobia\Database\SphinxConnection\Eloquent;
 
 use Fobia\Database\SphinxConnection\Eloquent\Query\Builder as QueryBuilder;
 use Fobia\Database\SphinxConnection\Eloquent\Query\Grammar as QueryGrammar;
+use ReflectionClass;
 use Illuminate\Support\Arr;
 
 /**
@@ -148,7 +149,11 @@ class Model extends \Illuminate\Database\Eloquent\Model
     protected function newBaseQueryBuilder()
     {
         $conn = $this->getConnection();
-        $grammar = new QueryGrammar();
+        $grammarReflection = new ReflectionClass(QueryGrammar::class);
+        $grammarConstructor = $grammarReflection->getConstructor();
+        $grammar = ($grammarConstructor && $grammarConstructor->getNumberOfRequiredParameters() > 0)
+            ? new QueryGrammar($conn)
+            : new QueryGrammar();
 
         return new QueryBuilder($conn, $grammar, $conn->getPostProcessor());
     }

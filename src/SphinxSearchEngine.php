@@ -7,7 +7,7 @@ namespace Fobia\Database\SphinxConnection;
 
 use Foolz\SphinxQL\Exception\ConnectionException;
 use Foolz\SphinxQL\Exception\DatabaseException;
-use Foolz\SphinxQL\Match;
+use Foolz\SphinxQL\Match as SphinxMatch;
 use Foolz\SphinxQL\SphinxQL;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -236,7 +236,7 @@ class SphinxSearchEngine extends Engine
                 } catch (ConnectionException $e) {
                 } catch (DatabaseException $e) {
                 }
-            } elseif ($searchQuery instanceof  Match) {
+            } elseif ($searchQuery instanceof SphinxMatch) {
                 $query->match($searchQuery);
             } elseif ($searchQuery instanceof \Illuminate\Database\Query\Expression) {
                 $query->match($searchQuery->getValue());
